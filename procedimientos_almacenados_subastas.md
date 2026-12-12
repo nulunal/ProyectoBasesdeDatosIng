@@ -1,7 +1,5 @@
 # Documentación de Procedimientos Almacenados (`subastas_db`)
 
-Este documento detalla los 5 procedimientos almacenados diseñados para gestionar las operaciones transaccionales y de negocio de la plataforma de subastas **`subastas_db`**.
-
 ## 1. `sp_realizar_puja` *(Con `TRANSACTION` y `ROLLBACK`)*
 
 **Descripción:** Valida que la subasta esté activa, que el postor no sea el dueño del artículo, que la oferta supere el precio actual y que el usuario tenga saldo suficiente en su wallet antes de registrar la orden y actualizar la subasta. Revierte toda la operación si falla alguna validación o ocurre un error SQL.
