@@ -1,7 +1,3 @@
--- ==========================================
--- ROLES Y PERMISOS
--- ==========================================
-
 DROP ROLE IF EXISTS 'rol_admin', 'rol_vendedor', 'rol_comprador';
 CREATE ROLE 'rol_admin', 'rol_vendedor', 'rol_comprador';
 
@@ -19,7 +15,7 @@ GRANT SELECT, INSERT ON subastas_db.categorias TO 'rol_vendedor';
 GRANT SELECT ON subastas_db.ORDENES TO 'rol_vendedor'; 
 GRANT SELECT ON subastas_db.WALLETS TO 'rol_vendedor';
 
--- 3. PERMISOS COMPRADOR (Seguridad a nivel de fila y tabla)
+-- 3. PERMISOS COMPRADOR
 GRANT USAGE ON subastas_db.* TO 'rol_comprador';
 GRANT SELECT ON subastas_db.OBJETOS TO 'rol_comprador';
 GRANT SELECT ON subastas_db.SUBASTA TO 'rol_comprador';
@@ -29,12 +25,12 @@ GRANT SELECT ON subastas_db.CATEGORIA_OBJETO TO 'rol_comprador';
 GRANT SELECT ON subastas_db.categorias TO 'rol_comprador';
 GRANT EXECUTE ON PROCEDURE subastas_db.pa_realizar_puja TO 'rol_comprador';
 
--- Permisos sobre las VISTAS
+-- Permisos de comprador sobre las VISTAS
 GRANT SELECT ON subastas_db.vista_wallet_propia TO 'rol_comprador';
 GRANT SELECT ON subastas_db.vista_perfiles_publicos TO 'rol_comprador';
 GRANT SELECT ON subastas_db.vista_catalogo_subastas TO 'rol_comprador';
 
--- Permisos de ejecución (Procedimientos y Funciones)
+-- Permisos de comprador: ejecución de procedimientos y funciones
 GRANT EXECUTE ON PROCEDURE subastas_db.pa_realizar_puja TO 'rol_comprador';
 GRANT EXECUTE ON FUNCTION subastas_db.fn_verificar_saldo_suficiente TO 'rol_comprador';
 
