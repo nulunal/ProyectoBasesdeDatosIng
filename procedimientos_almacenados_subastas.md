@@ -1,6 +1,6 @@
 # Documentación de Procedimientos Almacenados (`subastas_db`)
 
-## 1. `sp_realizar_puja` *(Con `TRANSACTION` y `ROLLBACK`)*
+## 1. `sp_realizar_puja`
 
 **Descripción:** Valida que la subasta esté activa, que el postor no sea el dueño del artículo, que la oferta supere el precio actual y que el usuario tenga saldo suficiente en su wallet antes de registrar la orden y actualizar la subasta. Revierte toda la operación si falla alguna validación o ocurre un error SQL.
 
@@ -82,7 +82,7 @@ END //
 DELIMITER ;
 ```
 
-## 2. `sp_cerrar_y_liquidar_subasta` *(Con `TRANSACTION` y `ROLLBACK`)*
+## 2. `sp_cerrar_y_liquidar_subasta` 
 
 **Descripción:** Finaliza una subasta activa, identifica la oferta ganadora, descuenta el dinero de la wallet del comprador, lo acredita al vendedor, registra ambos movimientos en `TRANSACCIONES` y crea el registro en `VENTAS`. Ejecuta `ROLLBACK` ante cualquier fallo para mantener la integridad financiera.
 
@@ -182,7 +182,7 @@ END //
 DELIMITER ;
 ```
 
-## 3. `sp_recargar_wallet` *(Con `TRANSACTION` y `ROLLBACK`)*
+## 3. `sp_recargar_wallet`
 
 **Descripción:** Permite a un usuario ingresar dinero en una divisa específica (`USD`, `EUR`, etc.), creando la billetera automáticamente si aún no posee una en esa moneda y registrando la transacción de depósito.
 
