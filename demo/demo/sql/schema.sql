@@ -1,7 +1,6 @@
 -- ==========================================
 -- 1. CREAR Y SELECCIONAR LA BASE DE DATOS
 -- ==========================================
-DROP DATABASE IF EXISTS `subastas_db`;
 CREATE DATABASE IF NOT EXISTS `subastas_db`;
 USE `subastas_db`;
 
@@ -14,9 +13,12 @@ CREATE TABLE IF NOT EXISTS `USUARIOS` (
 	`Sexo` VARCHAR(1) NOT NULL,
 	`Apellidos` VARCHAR(255) NOT NULL,
 	`Correo` VARCHAR(255) NOT NULL,
+	`Password` VARCHAR(255) NOT NULL,
+	`Rol` VARCHAR(20) NOT NULL DEFAULT 'USER',
 	`Fecha_registro` DATE NOT NULL,
 	`Fecha_ultimo_login` DATE NOT NULL,
-	PRIMARY KEY(`id`)
+	PRIMARY KEY(`id`),
+	UNIQUE KEY `uk_usuarios_correo` (`Correo`)
 );
 
 CREATE TABLE IF NOT EXISTS `WALLETS` (
@@ -146,10 +148,10 @@ ON UPDATE NO ACTION ON DELETE NO ACTION;
 -- ==========================================
 -- 4. DATOS DE PRUEBA (INSERT)
 -- ==========================================
-INSERT INTO `USUARIOS` (`Nombres`, `Sexo`, `Apellidos`, `Correo`, `Fecha_registro`, `Fecha_ultimo_login`) VALUES
-('Tomas', 'M', 'Gomez', 'tomas@mail.com', '2026-11-01', '2026-12-07'),
-('Laura', 'F', 'Martinez', 'laura@mail.com', '2026-11-10', '2026-12-07'),
-('Carlos', 'M', 'Ruiz', 'carlos@mail.com', '2026-11-15', '2026-12-06');
+INSERT INTO `USUARIOS` (`Nombres`, `Sexo`, `Apellidos`, `Correo`, `Password`, `Rol`, `Fecha_registro`, `Fecha_ultimo_login`) VALUES
+('Tomas', 'M', 'Gomez', 'tomas@mail.com', '$2a$10$7EqJtq98hPqEX7fNZaFWoOhi5L8l9sQ4n2k8q8Z8X7X7X7X7X7X7e', 'ADMIN', '2026-11-01', '2026-12-07'),
+('Laura', 'F', 'Martinez', 'laura@mail.com', '$2a$10$7EqJtq98hPqEX7fNZaFWoOhi5L8l9sQ4n2k8q8Z8X7X7X7X7X7X7e', 'USER', '2026-11-10', '2026-12-07'),
+('Carlos', 'M', 'Ruiz', 'carlos@mail.com', '$2a$10$7EqJtq98hPqEX7fNZaFWoOhi5L8l9sQ4n2k8q8Z8X7X7X7X7X7X7e', 'USER', '2026-11-15', '2026-12-06');
 
 INSERT INTO `WALLETS` (`id_usuario`, `Divisa`, `Saldo`) VALUES
 (1, 'USD', 500.00),

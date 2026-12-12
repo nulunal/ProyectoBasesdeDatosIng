@@ -7,7 +7,8 @@ DROP PROCEDURE IF EXISTS `sp_realizar_puja` //
 CREATE PROCEDURE `sp_realizar_puja`(
     IN p_id_usuario INT UNSIGNED,
     IN p_id_subasta INT UNSIGNED,
-    IN p_monto FLOAT
+    IN p_monto FLOAT,
+    IN p_divisa VARCHAR(255)
 )
 BEGIN
     DECLARE v_estado VARCHAR(255);
@@ -17,6 +18,8 @@ BEGIN
     DECLARE v_dueno_objeto INT UNSIGNED;
     DECLARE v_saldo_wallet FLOAT;
     DECLARE v_id_orden INT UNSIGNED;
+    DECLARE v_divisa VARCHAR(255);
+    DECLARE v_msg_saldo VARCHAR(255);
 
     DECLARE EXIT HANDLER FOR SQLEXCEPTION
     BEGIN
@@ -52,13 +55,16 @@ BEGIN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'El monto de la puja debe ser mayor al precio actual.';
     END IF;
 
+    SET v_divisa = COALESCE(NULLIF(UPPER(TRIM(p_divisa)), ''), 'COP');
+
     SELECT `Saldo` INTO v_saldo_wallet
     FROM `WALLETS`
-    WHERE `id_usuario` = p_id_usuario AND `Divisa` = 'USD'
+    WHERE `id_usuario` = p_id_usuario AND `Divisa` = v_divisa
     LIMIT 1;
 
     IF v_saldo_wallet IS NULL OR v_saldo_wallet < p_monto THEN
-        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Saldo insuficiente en wallet USD para respaldar la puja.';
+        SET v_msg_saldo = CONCAT('Saldo insuficiente en wallet ', v_divisa, ' para respaldar la puja.');
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = v_msg_saldo;
     END IF;
 
     INSERT INTO `ORDENES` (`id_subasta`, `Precio`, `fecha`)
@@ -79,7 +85,8 @@ END //
 -- Procedimiento 2: sp_cerrar_y_liquidar_subasta
 DROP PROCEDURE IF EXISTS `sp_cerrar_y_liquidar_subasta` //
 CREATE PROCEDURE `sp_cerrar_y_liquidar_subasta`(
-    IN p_id_subasta INT UNSIGNED
+    IN p_id_subasta INT UNSIGNED,
+    IN p_divisa VARCHAR(255)
 )
 BEGIN
     DECLARE v_estado VARCHAR(255);
@@ -91,6 +98,7 @@ BEGIN
     DECLARE v_wallet_comprador INT UNSIGNED;
     DECLARE v_saldo_comprador FLOAT;
     DECLARE v_wallet_vendedor INT UNSIGNED;
+    DECLARE v_divisa VARCHAR(255);
 
     DECLARE EXIT HANDLER FOR SQLEXCEPTION
     BEGIN
@@ -130,9 +138,11 @@ BEGIN
         FROM `OBJETOS`
         WHERE `id` = v_id_objeto;
 
+        SET v_divisa = COALESCE(NULLIF(UPPER(TRIM(p_divisa)), ''), 'COP');
+
         SELECT `id`, `Saldo` INTO v_wallet_comprador, v_saldo_comprador
         FROM `WALLETS`
-        WHERE `id_usuario` = v_id_comprador AND `Divisa` = 'USD'
+        WHERE `id_usuario` = v_id_comprador AND `Divisa` = v_divisa
         FOR UPDATE;
 
         IF v_wallet_comprador IS NULL OR v_saldo_comprador < v_monto_final THEN
@@ -141,12 +151,12 @@ BEGIN
 
         SELECT `id` INTO v_wallet_vendedor
         FROM `WALLETS`
-        WHERE `id_usuario` = v_id_vendedor AND `Divisa` = 'USD'
+        WHERE `id_usuario` = v_id_vendedor AND `Divisa` = v_divisa
         FOR UPDATE;
 
         IF v_wallet_vendedor IS NULL THEN
             INSERT INTO `WALLETS` (`id_usuario`, `Divisa`, `Saldo`)
-            VALUES (v_id_vendedor, 'USD', 0.00);
+            VALUES (v_id_vendedor, v_divisa, 0.00);
             SET v_wallet_vendedor = LAST_INSERT_ID();
         END IF;
 

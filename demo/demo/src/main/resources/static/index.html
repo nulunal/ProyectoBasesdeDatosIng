@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Subastas DB</title>
+    <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<header class="topbar">
+    <div class="brand">
+        <div class="brand-mark">S</div>
+        <div>
+            <h1>Subastas DB</h1>
+            <p class="subtitle">Plataforma de subastas · Spring Boot + MySQL</p>
+        </div>
+    </div>
+    <div class="session-box">
+        <span id="session-pill" class="session-pill offline">Sin sesión</span>
+        <button id="btn-toggle-auth" class="btn btn-ghost hidden" onclick="toggleAuthPanel()">Cambiar cuenta</button>
+        <button id="btn-logout" class="btn btn-secondary hidden" onclick="logout()">Cerrar sesión</button>
+    </div>
+</header>
+
+<div id="toast-container" class="toast-container"></div>
+
+<main class="container">
+    <!-- ACCESO (LOGIN / REGISTRO) -->
+    <section id="auth-section" class="card auth-card">
+        <div class="tabs">
+            <button id="tab-login" class="tab active" onclick="switchAuthTab('login')">Iniciar sesión</button>
+            <button id="tab-register" class="tab" onclick="switchAuthTab('register')">Registrarse</button>
+        </div>
+
+        <form id="form-login" class="auth-form" onsubmit="login(event)">
+            <div class="row">
+                <label>Correo electrónico
+                    <input type="email" id="login-correo" required placeholder="usuario@mail.com">
+                </label>
+                <label>Contraseña
+                    <input type="password" id="login-password" required placeholder="••••••">
+                </label>
+            </div>
+            <div class="form-actions">
+                <button type="submit" class="btn">Entrar</button>
+            </div>
+        </form>
+
+        <form id="form-register" class="auth-form hidden" onsubmit="register(event)">
+            <div class="row">
+                <label>Nombres
+                    <input type="text" id="reg-nombres" required placeholder="Ej: Tomas">
+                </label>
+                <label>Apellidos
+                    <input type="text" id="reg-apellidos" required placeholder="Ej: Acosta">
+                </label>
+            </div>
+            <div class="row-3">
+                <label>Sexo
+                    <select id="reg-sexo" required>
+                        <option value="M">Masculino (M)</option>
+                        <option value="F">Femenino (F)</option>
+                        <option value="O">Otros (O)</option>
+                    </select>
+                </label>
+                <label>Correo electrónico
+                    <input type="email" id="reg-correo" required placeholder="nuevo@mail.com">
+                </label>
+                <label>Contraseña (mín. 6)
+                    <input type="password" id="reg-password" minlength="6" required placeholder="••••••">
+                </label>
+            </div>
+            <div class="form-actions">
+                <button type="submit" class="btn">Crear cuenta (crea wallet COP automática)</button>
+            </div>
+        </form>
+    </section>
+
+    <!-- PANEL PRINCIPAL AUTENTICADO: WALLETS + PUBLICAR -->
+    <section class="grid-2">
+        <div class="card">
+            <div class="card-header">
+                <div>
+                    <h2>Mis Wallets</h2>
+                    <p id="wallet-resumen" class="muted">Inicia sesión para ver tu resumen de saldo.</p>
+                </div>
+                <button class="btn btn-small btn-secondary" onclick="cargarWallets()">Actualizar</button>
+            </div>
+
+            <div id="wallet-list" class="wallet-chips"></div>
+
+            <div class="divider"></div>
+
+            <h3>Recargar saldo</h3>
+            <form id="form-recargar" onsubmit="recargarWallet(event)">
+                <div class="row">
+                    <label>Divisa
+                        <input type="text" id="recarga-divisa" value="COP" list="divisas-sugeridas" required placeholder="COP, USD, EUR">
+                        <datalist id="divisas-sugeridas">
+                            <option value="COP">
+                            <option value="USD">
+                            <option value="EUR">
+                        </datalist>
+                    </label>
+                    <label>Monto a depositar
+                        <input type="number" id="recarga-monto" step="0.01" min="0.01" required placeholder="100000">
+                    </label>
+                </div>
+                <button type="submit" class="btn">Recargar wallet</button>
+            </form>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <div>
+                    <h2>Publicar Subasta</h2>
+                    <p class="muted">Crea un objeto y abre su subasta al instante.</p>
+                </div>
+            </div>
+            <form id="form-publicar" onsubmit="publicarSubasta(event)">
+                <div class="row">
+                    <label>Título del objeto
+                        <input type="text" id="pub-titulo" maxlength="50" required placeholder="Ej: Reloj vintage">
+                    </label>
+                    <label>Categoría
+                        <select id="pub-categoria" required></select>
+                    </label>
+                </div>
+                <label>Descripción
+                    <textarea id="pub-descripcion" maxlength="255" rows="2" required placeholder="Estado, marca o detalles"></textarea>
+                </label>
+                <div class="row-3">
+                    <label>Precio inicial
+                        <input type="number" id="pub-precio" step="0.01" min="0.01" required placeholder="50000">
+                    </label>
+                    <label>Duración (días)
+                        <input type="number" id="pub-dias" min="1" value="7" required>
+                    </label>
+                    <label>URL de imagen
+                        <input type="url" id="pub-imagen" required placeholder="https://.../foto.jpg">
+                    </label>
+                </div>
+                <button type="submit" class="btn">Publicar subasta</button>
+            </form>
+        </div>
+    </section>
+
+    <!-- CATÁLOGO DE SUBASTAS -->
+    <section class="card">
+        <div class="card-header">
+            <div>
+                <h2>Subastas</h2>
+                <p class="muted">Consulta el líder, la puja mínima, puja o liquida una subasta.</p>
+            </div>
+            <div class="row-inline">
+                <select id="filtro-estado" onchange="cargarSubastas()">
+                    <option value="">Todas</option>
+                    <option value="ACTIVA">ACTIVA</option>
+                    <option value="EN_ESPERA">EN_ESPERA</option>
+                    <option value="FINALIZADA">FINALIZADA</option>
+                    <option value="VENDIDO">VENDIDO</option>
+                    <option value="CANCELADO">CANCELADO</option>
+                </select>
+                <button class="btn btn-small btn-secondary" onclick="cargarSubastas()">Refrescar</button>
+            </div>
+        </div>
+        <div id="subastas-list" class="subastas-grid"></div>
+    </section>
+
+    <!-- REGISTRO DE ACTIVIDAD / RESPUESTAS -->
+    <section class="card">
+        <div class="card-header">
+            <div>
+                <h2>Actividad reciente</h2>
+                <p class="muted">Respuestas de procedimientos, funciones y validaciones de MySQL.</p>
+            </div>
+            <button class="btn btn-small btn-ghost-dark" onclick="limpiarActividad()">Limpiar</button>
+        </div>
+        <ul id="activity-log" class="activity-log">
+            <li class="muted">Sin acciones registradas aún.</li>
+        </ul>
+    </section>
+</main>
+
+<script src="/app.js"></script>
+</body>
+</html>
