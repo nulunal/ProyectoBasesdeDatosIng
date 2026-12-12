@@ -1,7 +1,5 @@
 # Documentación de Consultas SQL y Álgebra Relacional (`subastas_db`)
 
-Este documento recopila las 10 consultas operativas y analíticas diseñadas para la plataforma de subastas **`subastas_db`**, acompañadas de su descripción funcional y su expresión equivalente en álgebra relacional.
-
 ## 1. Catálogo de subastas activas en la página principal (`JOIN`)
 
 **Descripción:** Muestra los títulos de los artículos disponibles para pujar junto con su precio actual y fecha de cierre.
