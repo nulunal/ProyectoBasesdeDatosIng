@@ -1,5 +1,6 @@
 package com.APP.demo.dto;
 
+import com.APP.demo.entity.enums.RolUsuario;
 import com.APP.demo.entity.enums.Sexo;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
@@ -28,4 +29,6 @@ public class RegisterRequest {
     @NotBlank(message = "La contraseña es obligatoria")
     @Size(min = 6, message = "La contraseña debe tener al menos 6 caracteres")
     private String password;
+
+    private RolUsuario rol = RolUsuario.COMPRADOR;
 }
