@@ -1,58 +1,48 @@
---(¡¡¡¡INCORPORAR DISTINCIÓN ENTRE DIVISAS!!!!!)
-
---FUNCIÓN 1: VERIFICAR SALDO SUFICIENTE ANTES DE PUJA
-DELIMITER $$
-
-CREATE FUNCTION f_verificar_saldo_suficiente(p_id_usuario INT, p_monto FLOAT) 
-RETURNS BOOLEAN
-DETERMINISTIC
-BEGIN
-    DECLARE total FLOAT;
-    
-    -- Suma total de los saldos del usuario
-    SELECT COALESCE(SUM(Saldo), 0) INTO total 
-    FROM WALLETS 
-    WHERE id_usuario = p_id_usuario;
-    
-    IF total >= p_monto THEN
-        RETURN TRUE;
-    ELSE
-        RETURN FALSE;
-    END IF;
-END$$
-
-DELIMITER ;
-
+USE `subastas_db`;
 
 DELIMITER $$
 
--- FUNCIÓN 2: CALCULAR EL SALDO TOTAL DEL USUARIO
-CREATE OR REPLACE FUNCTION fn_saldo_total_usuario(p_id_usuario INT) 
+
+-- FUNCIÓN 1: SALDO TOTAL DEL USUARIO (si es de utilidad?)
+
+DROP FUNCTION IF EXISTS `fn_saldo_total_usuario` $$
+CREATE FUNCTION `fn_saldo_total_usuario`(p_id_usuario INT) 
 RETURNS FLOAT
-DETERMINISTIC
+READS SQL DATA
 BEGIN
     DECLARE total FLOAT;
+    
     SELECT COALESCE(SUM(Saldo), 0) INTO total 
     FROM WALLETS 
     WHERE id_usuario = p_id_usuario;
+    
     RETURN total;
-END$$
+END $$
 
--- Función 2: Verificar si tiene saldo suficiente para una puja
-CREATE OR REPLACE FUNCTION fn_verificar_saldo_suficiente(p_id_usuario INT, p_monto FLOAT) 
+
+-- FUNCIÓN 2: VERIFICAR SALDO SUFICIENTE (por divisa)
+
+DROP FUNCTION IF EXISTS `fn_verificar_saldo_suficiente` $$
+CREATE FUNCTION `fn_verificar_saldo_suficiente`(
+    p_id_usuario INT, 
+    p_monto FLOAT,
+    p_divisa VARCHAR(255)
+) 
 RETURNS BOOLEAN
-DETERMINISTIC
+READS SQL DATA
 BEGIN
     DECLARE total FLOAT;
+    
+    -- Suma el saldo SOLO de la divisa que se va a usar
     SELECT COALESCE(SUM(Saldo), 0) INTO total 
     FROM WALLETS 
-    WHERE id_usuario = p_id_usuario;
+    WHERE id_usuario = p_id_usuario AND Divisa = UPPER(p_divisa);
     
     IF total >= p_monto THEN
         RETURN TRUE;
     ELSE
         RETURN FALSE;
     END IF;
-END$$
+END $$
 
 DELIMITER ;
