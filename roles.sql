@@ -16,6 +16,9 @@ GRANT SELECT, INSERT ON subastas_db.categorias TO 'rol_vendedor';
 GRANT SELECT ON subastas_db.ORDENES TO 'rol_vendedor'; 
 GRANT SELECT ON subastas_db.WALLETS TO 'rol_vendedor';
 GRANT EXECUTE ON PROCEDURE subastas_db.sp_publicar_articulo_subasta TO 'rol_vendedor';
+GRANT EXECUTE ON FUNCTION subastas_db.fn_ingresos_netos_vendedor TO 'rol_vendedor';
+GRANT EXECUTE ON PROCEDURE subastas_db.sp_cerrar_y_liquidar_subasta TO 'rol_vendedor';
+GRANT EXECUTE ON PROCEDURE subastas_db.sp_actualizar_estado_entrega TO 'rol_vendedor';
 
 
 -- 3. PERMISOS COMPRADOR (usuario común)
@@ -36,7 +39,8 @@ GRANT SELECT ON subastas_db.vista_catalogo_subastas TO 'rol_comprador';
 GRANT EXECUTE ON PROCEDURE subastas_db.sp_realizar_puja TO 'rol_comprador';
 GRANT EXECUTE ON PROCEDURE subastas_db.sp_recargar_wallet TO 'rol_comprador';
 GRANT EXECUTE ON FUNCTION subastas_db.fn_verificar_saldo_suficiente TO 'rol_comprador';
-GRANT EXECUTE ON FUNCTION subastas_db.fn_saldo_total_usuario TO 'rol_comprador';
+GRANT EXECUTE ON FUNCTION subastas_db.fn_siguiente_puja_minima TO 'rol_comprador';
+GRANT EXECUTE ON FUNCTION subastas_db.fn_obtener_lider_subasta TO 'rol_comprador';
 
 
 -- CREACIÓN DE USUARIOS DE PRUEBA

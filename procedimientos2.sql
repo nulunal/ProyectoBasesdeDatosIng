@@ -15,11 +15,12 @@ BEGIN
     DECLARE v_id_usuario INT;
 
     -- Manejador de errores (si falla algo, se cancela todo)
-    DECLARE EXIT HANDLER FOR SQLEXCEPTION
+        DECLARE EXIT HANDLER FOR SQLEXCEPTION
     BEGIN
-        -- Si el usuario de MySQL ya existe o hay error, no guardamos nada a medias
         ROLLBACK;
-        SELECT 'Error: El correo ya está registrado o hubo un fallo en el sistema.' AS Mensaje;
+        DELETE FROM USUARIOS WHERE Correo = p_correo;
+        
+        RESIGNAL SET MESSAGE_TEXT = 'Error: El correo ya está registrado o hubo un fallo en el sistema.';
     END;
 
     START TRANSACTION;
@@ -47,10 +48,6 @@ BEGIN
     PREPARE stmt3 FROM @sql_default;
     EXECUTE stmt3;
     DEALLOCATE PREPARE stmt3;
-
-    -- 5. Crear una wallet vacía en USD para que el usuario pueda empezar a pujar
-    INSERT INTO WALLETS (id_usuario, Divisa, Saldo) 
-    VALUES (v_id_usuario, 'USD', 0.00);
 
     COMMIT;
     

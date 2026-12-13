@@ -1,26 +1,7 @@
 USE `subastas_db`;
 
+-- FUNCIÓN  : VERIFICAR SALDO SUFICIENTE (por divisa)
 DELIMITER $$
-
-
--- FUNCIÓN 1: SALDO TOTAL DEL USUARIO (si es de utilidad?)
-
-DROP FUNCTION IF EXISTS `fn_saldo_total_usuario` $$
-CREATE FUNCTION `fn_saldo_total_usuario`(p_id_usuario INT) 
-RETURNS FLOAT
-READS SQL DATA
-BEGIN
-    DECLARE total FLOAT;
-    
-    SELECT COALESCE(SUM(Saldo), 0) INTO total 
-    FROM WALLETS 
-    WHERE id_usuario = p_id_usuario;
-    
-    RETURN total;
-END $$
-
-
--- FUNCIÓN 2: VERIFICAR SALDO SUFICIENTE (por divisa)
 
 DROP FUNCTION IF EXISTS `fn_verificar_saldo_suficiente` $$
 CREATE FUNCTION `fn_verificar_saldo_suficiente`(
