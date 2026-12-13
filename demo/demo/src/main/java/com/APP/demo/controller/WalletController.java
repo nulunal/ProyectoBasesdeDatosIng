@@ -30,6 +30,24 @@ public class WalletController {
         return ResponseEntity.ok(walletService.obtenerResumenPorCorreo(authentication.getName()));
     }
 
+    @GetMapping("/ingresos-netos")
+    public ResponseEntity<Map<String, java.math.BigDecimal>> ingresosNetos(Authentication authentication) {
+        return ResponseEntity.ok(Map.of("ingresosNetos", walletService.obtenerIngresosNetos(authentication.getName())));
+    }
+
+    @GetMapping("/saldo-total")
+    public ResponseEntity<Map<String, java.math.BigDecimal>> saldoTotal(Authentication authentication) {
+        return ResponseEntity.ok(Map.of("saldoTotal", walletService.obtenerSaldoTotal(authentication.getName())));
+    }
+
+    @GetMapping("/verificar-saldo")
+    public ResponseEntity<Map<String, Boolean>> verificarSaldo(
+            Authentication authentication,
+            @RequestParam java.math.BigDecimal monto
+    ) {
+        return ResponseEntity.ok(Map.of("suficiente", walletService.verificarSaldoSuficiente(authentication.getName(), monto)));
+    }
+
     @PostMapping("/recargar")
     public ResponseEntity<Map<String, String>> recargar(
             Authentication authentication,

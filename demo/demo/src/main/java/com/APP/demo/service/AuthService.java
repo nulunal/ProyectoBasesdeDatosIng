@@ -34,13 +34,18 @@ public class AuthService {
             throw new IllegalArgumentException("Ya existe un usuario registrado con ese correo.");
         }
 
+        RolUsuario rolAsignado = request.getRol() != null ? request.getRol() : RolUsuario.COMPRADOR;
+        if (rolAsignado == RolUsuario.ADMIN) {
+            throw new IllegalArgumentException("No está permitido registrarse directamente como ADMIN.");
+        }
+
         Usuario usuario = new Usuario();
         usuario.setNombres(request.getNombres());
         usuario.setApellidos(request.getApellidos());
         usuario.setSexo(request.getSexo());
         usuario.setCorreo(request.getCorreo());
         usuario.setPassword(passwordEncoder.encode(request.getPassword()));
-        usuario.setRol(RolUsuario.USER);
+        usuario.setRol(rolAsignado);
         usuario.setFechaRegistro(LocalDate.now());
         usuario.setFechaUltimoLogin(LocalDate.now());
 

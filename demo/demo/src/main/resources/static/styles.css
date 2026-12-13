@@ -452,3 +452,93 @@ input:focus, select:focus, textarea:focus {
     border-color: #fecaca;
     color: #991b1b;
 }
+
+.subasta-img {
+    width: 100%;
+    height: 150px;
+    object-fit: cover;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: #e2e8f0;
+}
+
+.cat-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+}
+
+.cat-tag {
+    font-size: 0.72rem;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 6px;
+    background: #e2e8f0;
+    color: #334155;
+}
+
+.ventas-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.venta-item {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    background: #f8fafc;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 0.86rem;
+}
+
+.main-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    background: #fff;
+    padding: 8px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+}
+
+.nav-btn {
+    border: none;
+    background: transparent;
+    padding: 9px 15px;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: var(--muted);
+    cursor: pointer;
+}
+
+.nav-btn:hover {
+    background: #f1f5f9;
+    color: var(--text);
+}
+
+.nav-btn.active {
+    background: var(--primary);
+    color: #fff;
+}
+
+.filters-bar {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+    gap: 10px;
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px;
+    margin-bottom: 16px;
+    align-items: end;
+}
+
+.filter-clear {
+    display: flex;
+    justify-content: flex-end;
+}

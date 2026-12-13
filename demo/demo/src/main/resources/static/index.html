@@ -70,109 +70,221 @@
                     <input type="password" id="reg-password" minlength="6" required placeholder="••••••">
                 </label>
             </div>
-            <div class="form-actions">
-                <button type="submit" class="btn">Crear cuenta (crea wallet COP automática)</button>
+            <div class="row">
+                <label>Rol
+                    <select id="reg-rol" required>
+                        <option value="COMPRADOR">COMPRADOR (puede pujar)</option>
+                        <option value="VENDEDOR">VENDEDOR (puede publicar y cerrar)</option>
+                    </select>
+                </label>
+                <div class="form-actions" style="align-items:end">
+                    <button type="submit" class="btn">Crear cuenta (crea wallet COP automática)</button>
+                </div>
             </div>
         </form>
     </section>
 
-    <!-- PANEL PRINCIPAL AUTENTICADO: WALLETS + PUBLICAR -->
-    <section class="grid-2">
-        <div class="card">
-            <div class="card-header">
-                <div>
-                    <h2>Mis Wallets</h2>
-                    <p id="wallet-resumen" class="muted">Inicia sesión para ver tu resumen de saldo.</p>
-                </div>
-                <button class="btn btn-small btn-secondary" onclick="cargarWallets()">Actualizar</button>
-            </div>
+    <!-- NAVEGACIÓN POR PESTAÑAS PRINCIPALES -->
+    <nav class="main-nav">
+        <button class="nav-btn active" data-panel="panel-subastas" onclick="switchMainTab('panel-subastas')">Subastas</button>
+        <button class="nav-btn" data-panel="panel-publicar" onclick="switchMainTab('panel-publicar')">Publicar</button>
+        <button class="nav-btn" data-panel="panel-wallets" onclick="switchMainTab('panel-wallets')">Mis Wallets</button>
+        <button class="nav-btn" data-panel="panel-pujas" onclick="switchMainTab('panel-pujas')">Mis Pujas</button>
+        <button class="nav-btn" data-panel="panel-ventas" onclick="switchMainTab('panel-ventas')">Mis Ventas</button>
+        <button class="nav-btn" data-panel="panel-perfiles" onclick="switchMainTab('panel-perfiles')">Perfiles</button>
+        <button class="nav-btn" data-panel="panel-actividad" onclick="switchMainTab('panel-actividad')">Actividad</button>
+    </nav>
 
-            <div id="wallet-list" class="wallet-chips"></div>
-
-            <div class="divider"></div>
-
-            <h3>Recargar saldo</h3>
-            <form id="form-recargar" onsubmit="recargarWallet(event)">
-                <div class="row">
-                    <label>Divisa
-                        <input type="text" id="recarga-divisa" value="COP" list="divisas-sugeridas" required placeholder="COP, USD, EUR">
-                        <datalist id="divisas-sugeridas">
-                            <option value="COP">
-                            <option value="USD">
-                            <option value="EUR">
-                        </datalist>
-                    </label>
-                    <label>Monto a depositar
-                        <input type="number" id="recarga-monto" step="0.01" min="0.01" required placeholder="100000">
-                    </label>
-                </div>
-                <button type="submit" class="btn">Recargar wallet</button>
-            </form>
-        </div>
-
-        <div class="card">
-            <div class="card-header">
-                <div>
-                    <h2>Publicar Subasta</h2>
-                    <p class="muted">Crea un objeto y abre su subasta al instante.</p>
-                </div>
-            </div>
-            <form id="form-publicar" onsubmit="publicarSubasta(event)">
-                <div class="row">
-                    <label>Título del objeto
-                        <input type="text" id="pub-titulo" maxlength="50" required placeholder="Ej: Reloj vintage">
-                    </label>
-                    <label>Categoría
-                        <select id="pub-categoria" required></select>
-                    </label>
-                </div>
-                <label>Descripción
-                    <textarea id="pub-descripcion" maxlength="255" rows="2" required placeholder="Estado, marca o detalles"></textarea>
-                </label>
-                <div class="row-3">
-                    <label>Precio inicial
-                        <input type="number" id="pub-precio" step="0.01" min="0.01" required placeholder="50000">
-                    </label>
-                    <label>Duración (días)
-                        <input type="number" id="pub-dias" min="1" value="7" required>
-                    </label>
-                    <label>URL de imagen
-                        <input type="url" id="pub-imagen" required placeholder="https://.../foto.jpg">
-                    </label>
-                </div>
-                <button type="submit" class="btn">Publicar subasta</button>
-            </form>
-        </div>
-    </section>
-
-    <!-- CATÁLOGO DE SUBASTAS -->
-    <section class="card">
+    <!-- PESTAÑA 1: SUBASTAS + FILTROS -->
+    <section id="panel-subastas" class="card main-panel">
         <div class="card-header">
             <div>
-                <h2>Subastas</h2>
-                <p class="muted">Consulta el líder, la puja mínima, puja o liquida una subasta.</p>
+                <h2>Catálogo de Subastas</h2>
+                <p id="subastas-count" class="muted">Cargando subastas...</p>
             </div>
             <div class="row-inline">
-                <select id="filtro-estado" onchange="cargarSubastas()">
+                <button class="btn btn-small btn-ghost-dark" onclick="cargarCatalogoVista()">Ver vista_catalogo_subastas</button>
+                <button class="btn btn-small btn-secondary" onclick="cargarSubastas()">Refrescar desde BD</button>
+            </div>
+        </div>
+
+        <div class="filters-bar">
+            <label>Buscar
+                <input type="text" id="filtro-texto" oninput="programarFiltroSql()" placeholder="Título o descripción...">
+            </label>
+            <label>Categoría
+                <select id="filtro-categoria" onchange="cargarSubastas()">
                     <option value="">Todas</option>
+                </select>
+            </label>
+            <label>Estado
+                <select id="filtro-estado" onchange="cargarSubastas()">
+                    <option value="">Todos</option>
                     <option value="ACTIVA">ACTIVA</option>
                     <option value="EN_ESPERA">EN_ESPERA</option>
                     <option value="FINALIZADA">FINALIZADA</option>
                     <option value="VENDIDO">VENDIDO</option>
                     <option value="CANCELADO">CANCELADO</option>
                 </select>
-                <button class="btn btn-small btn-secondary" onclick="cargarSubastas()">Refrescar</button>
+            </label>
+            <label>Precio mín.
+                <input type="number" id="filtro-min" min="0" step="any" oninput="programarFiltroSql()" placeholder="0">
+            </label>
+            <label>Precio máx.
+                <input type="number" id="filtro-max" min="0" step="any" oninput="programarFiltroSql()" placeholder="Sin límite">
+            </label>
+            <label>Ordenar por
+                <select id="filtro-orden" onchange="cargarSubastas()">
+                    <option value="recientes">Más recientes</option>
+                    <option value="precio-asc">Menor precio</option>
+                    <option value="precio-desc">Mayor precio</option>
+                    <option value="cierre-asc">Próximas a cerrar</option>
+                </select>
+            </label>
+            <div class="filter-clear">
+                <button type="button" class="btn btn-small btn-ghost-dark" onclick="limpiarFiltros()">Limpiar</button>
             </div>
         </div>
+
         <div id="subastas-list" class="subastas-grid"></div>
     </section>
 
-    <!-- REGISTRO DE ACTIVIDAD / RESPUESTAS -->
-    <section class="card">
+    <!-- PESTAÑA 2: PUBLICAR SUBASTA -->
+    <section id="panel-publicar" class="card main-panel hidden">
+        <div class="card-header">
+            <div>
+                <h2>Publicar Artículo a Subasta</h2>
+                <p class="muted">Ejecuta <code>sp_publicar_articulo_subasta</code> y valida con <code>trg_subasta_validar_antes_de_insertar</code>.</p>
+            </div>
+        </div>
+        <form id="form-publicar" onsubmit="publicarSubasta(event)">
+            <div class="row">
+                <label>Título del objeto
+                    <input type="text" id="pub-titulo" maxlength="50" required placeholder="Ej: Reloj vintage">
+                </label>
+                <label>Categoría
+                    <select id="pub-categoria" required></select>
+                </label>
+            </div>
+            <label>Descripción
+                <textarea id="pub-descripcion" maxlength="255" rows="3" required placeholder="Estado, marca o detalles"></textarea>
+            </label>
+            <div class="row-3">
+                <label>Precio inicial
+                    <input type="number" id="pub-precio" step="0.01" min="0.01" required placeholder="50000">
+                </label>
+                <label>Duración (días)
+                    <input type="number" id="pub-dias" min="1" value="7" required>
+                </label>
+                <label>URL de imagen
+                    <input type="url" id="pub-imagen" required placeholder="https://picsum.photos/seed/nuevo/600/400">
+                </label>
+            </div>
+            <div class="form-actions">
+                <button type="submit" class="btn">Publicar subasta</button>
+            </div>
+        </form>
+    </section>
+
+    <!-- PESTAÑA 3: MIS WALLETS -->
+    <section id="panel-wallets" class="card main-panel hidden">
+        <div class="card-header">
+            <div>
+                <h2>Mis Wallets</h2>
+                <p id="wallet-resumen" class="muted">Inicia sesión para ver tu resumen de saldo.</p>
+                <p id="wallet-saldo-fn" class="muted"></p>
+                <p id="wallet-ingresos" class="muted"></p>
+            </div>
+            <button class="btn btn-small btn-secondary" onclick="cargarWallets()">Actualizar</button>
+        </div>
+
+        <div id="wallet-list" class="wallet-chips"></div>
+
+        <div class="divider"></div>
+
+        <h3>Verificar saldo suficiente (<code>fn_verificar_saldo_suficiente</code>)</h3>
+        <form id="form-verificar-saldo" onsubmit="verificarSaldo(event)" style="margin-bottom: 14px;">
+            <div class="row">
+                <label>Monto a verificar
+                    <input type="number" id="verificar-monto" step="0.01" min="0.01" required placeholder="50000">
+                </label>
+                <div class="form-actions" style="align-items:end">
+                    <button type="submit" class="btn btn-secondary">Verificar saldo</button>
+                </div>
+            </div>
+        </form>
+
+        <div class="divider"></div>
+
+        <h3>Recargar saldo (<code>sp_recargar_wallet</code>)</h3>
+        <form id="form-recargar" onsubmit="recargarWallet(event)">
+            <div class="row">
+                <label>Divisa
+                    <input type="text" id="recarga-divisa" value="COP" list="divisas-sugeridas" required placeholder="COP, USD, EUR">
+                    <datalist id="divisas-sugeridas">
+                        <option value="COP">
+                        <option value="USD">
+                        <option value="EUR">
+                    </datalist>
+                </label>
+                <label>Monto a depositar
+                    <input type="number" id="recarga-monto" step="0.01" min="0.01" required placeholder="100000">
+                </label>
+            </div>
+            <div class="form-actions">
+                <button type="submit" class="btn">Recargar wallet</button>
+            </div>
+        </form>
+    </section>
+
+    <!-- PESTAÑA 4: MIS PUJAS -->
+    <section id="panel-pujas" class="card main-panel hidden">
+        <div class="card-header">
+            <div>
+                <h2>Mis Pujas</h2>
+                <p class="muted">Historial de pujas realizadas con tu cuenta.</p>
+            </div>
+            <button class="btn btn-small btn-secondary" onclick="cargarMisPujas()">Actualizar</button>
+        </div>
+        <ul id="mis-pujas-list" class="activity-log">
+            <li class="muted">Inicia sesión para ver tus pujas.</li>
+        </ul>
+    </section>
+
+    <!-- PESTAÑA 5: MIS VENTAS -->
+    <section id="panel-ventas" class="card main-panel hidden">
+        <div class="card-header">
+            <div>
+                <h2>Mis Ventas y Entregas</h2>
+                <p class="muted">Gestiona el estado de entrega (<code>sp_actualizar_estado_entrega</code>).</p>
+            </div>
+            <button class="btn btn-small btn-secondary" onclick="cargarMisVentas()">Actualizar</button>
+        </div>
+        <div id="mis-ventas-list" class="ventas-list">
+            <p class="muted">Inicia sesión para ver tus ventas.</p>
+        </div>
+    </section>
+
+    <!-- PESTAÑA 6: PERFILES PÚBLICOS -->
+    <section id="panel-perfiles" class="card main-panel hidden">
+        <div class="card-header">
+            <div>
+                <h2>Perfiles Públicos</h2>
+                <p class="muted">Consulta directa de <code>vista_perfiles_publicos</code> (sin correos ni contraseñas).</p>
+            </div>
+            <button class="btn btn-small btn-secondary" onclick="cargarPerfiles()">Actualizar</button>
+        </div>
+        <ul id="perfiles-list" class="activity-log">
+            <li class="muted">Cargando perfiles...</li>
+        </ul>
+    </section>
+
+    <!-- PESTAÑA 7: ACTIVIDAD -->
+    <section id="panel-actividad" class="card main-panel hidden">
         <div class="card-header">
             <div>
                 <h2>Actividad reciente</h2>
-                <p class="muted">Respuestas de procedimientos, funciones y validaciones de MySQL.</p>
+                <p class="muted">Respuestas de procedimientos, funciones, semáforos y validaciones de MySQL.</p>
             </div>
             <button class="btn btn-small btn-ghost-dark" onclick="limpiarActividad()">Limpiar</button>
         </div>
